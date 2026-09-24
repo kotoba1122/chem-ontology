@@ -1,0 +1,126 @@
+/* 全局样式：配色参考旧 style.css 变量 */
+:root {
+  --c-primary: #2563eb;
+  --c-primary-hover: #3b82f6;
+  --c-bg: #f1f5f9;
+  --c-border: #e2e8f0;
+  --c-text: #334155;
+  --c-text-secondary: #64748b;
+  --c-card-radius: 10px;
+  --c-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --c-card-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.09);
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+body {
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 卡片 ---------- */
+.ant-card {
+  border-radius: var(--c-card-radius) !important;
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-card-shadow);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.ant-card:hover {
+  box-shadow: var(--c-card-shadow-hover);
+}
+.ant-card .ant-card-head {
+  border-bottom: 1px solid var(--c-border);
+  min-height: 46px;
+  font-weight: 600;
+}
+
+/* ---------- 表格 ---------- */
+.ant-table {
+  border-radius: 8px;
+}
+.ant-table-thead > tr > th {
+  background: #f8fafc !important;
+  font-weight: 600;
+  color: #475569;
+}
+.ant-table-tbody > tr {
+  transition: background 0.15s ease;
+}
+.ant-table-tbody > tr:hover > td {
+  background: #eff6ff !important;
+}
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* ---------- 按钮 ---------- */
+.ant-btn {
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.ant-btn-primary {
+  background: var(--c-primary);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.ant-btn-primary:hover {
+  background: var(--c-primary-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.32);
+}
+
+/* ---------- 标签 ---------- */
+.ant-tag {
+  border-radius: 4px;
+}
+
+/* ---------- 输入框 ---------- */
+.ant-input, .ant-input-affix-wrapper, .ant-select-selector {
+  border-radius: 6px !important;
+}
+.ant-input:focus, .ant-input-affix-wrapper:focus,
+.ant-input-focused, .ant-input-affix-wrapper-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: var(--c-primary) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* ---------- Tabs ---------- */
+.ant-tabs-tab {
+  transition: color 0.2s ease;
+}
+.ant-tabs-tab:hover {
+  color: var(--c-primary-hover);
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ---------- 链接 ---------- */
+a { color: var(--c-primary); }
+a:hover { color: var(--c-primary-hover); }
+
+/* ---------- 分页 ---------- */
+.ant-pagination-item-active {
+  border-color: var(--c-primary);
+}
+.ant-pagination-item-active a { color: var(--c-primary); }
+
+/* 力导向图样式（从旧 static/css 移植） */
+.edge { stroke: #cbd5e1; }
+.edge-label { font-size: 10px; fill: #94a3b8; }
+.node-label { font-size: 11px; }
+svg.panning { cursor: grabbing; }

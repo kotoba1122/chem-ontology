@@ -1,0 +1,8 @@
+.env
+data/
+backend/data/
+backend/static_vue/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
