@@ -14,7 +14,7 @@ SCHEMA_VERSION 历史：
 import os
 import sqlite3
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def _has_column(conn, table, column):
@@ -44,6 +44,25 @@ def current_version(conn):
 
 def migrate_kb_conn(conn):
     """对打开的连接执行幂等迁移。可重复调用。"""
+    if current_version(conn) >= SCHEMA_VERSION:
+        return
+    # Snapshot committed old data once before additive migration. New DBs are empty.
+    path=conn.execute('PRAGMA database_list').fetchone()[2]
+    if path and not conn.in_transaction and _has_table(conn,'molecules') and conn.execute('SELECT COUNT(*) FROM molecules').fetchone()[0]:
+        backup=path+'.pre-v3.db'
+        if not os.path.exists(backup):
+            with sqlite3.connect(backup) as target: conn.backup(target)
+    from pathlib import Path
+    schema_dir=Path(__file__).resolve().parents[1]/'schema'
+    conn.executescript((schema_dir/'base.sql').read_text())
+    if _has_table(conn,'links'):
+        _add_column(conn,'links','from_kind',"TEXT NOT NULL DEFAULT 'molecule'")
+        _add_column(conn,'links','to_kind',"TEXT NOT NULL DEFAULT 'molecule'")
+    conn.executescript((schema_dir/'meta.sql').read_text())
+    from backend.core.db_init import _seed_meta_model, _merge_plan_b_types, _migrate_relations_to_links
+    _seed_meta_model(conn)
+    _merge_plan_b_types(conn)
+    _migrate_relations_to_links(conn)
     # schema_version 表先建（记录迁移历史）
     conn.execute("""
         CREATE TABLE IF NOT EXISTS schema_version (
@@ -130,6 +149,8 @@ def migrate_kb_conn(conn):
     except Exception:
         pass
 
+    from backend.ontology.semantic_defs import migrate_semantics
+    migrate_semantics(conn)
     if current_version(conn) < SCHEMA_VERSION:
         import datetime
         conn.execute(

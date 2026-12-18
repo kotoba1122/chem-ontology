@@ -32,25 +32,25 @@ _TABLES = {
         'table': 'object_type_defs',
         # 允许写入的列；props_json 由 props 字段序列化而来
         'cols': ['label', 'is_root', 'parent_id', 'description', 'table_name'],
-        'json_cols': {'props': 'props_json'},
+        'json_cols': {'props': 'props_json', 'semantic': 'semantic_json'},
         'handler_kind': None,
     },
     'link-types': {
         'table': 'link_type_defs',
         'cols': ['label', 'from_type', 'to_type', 'description'],
-        'json_cols': {'props': 'props_json'},
+        'json_cols': {'props': 'props_json', 'semantic': 'semantic_json'},
         'handler_kind': None,
     },
     'action-types': {
         'table': 'action_type_defs',
         'cols': ['label', 'target_type', 'description'],
-        'json_cols': {'params': 'params_json', 'handler': 'handler_json'},
+        'json_cols': {'params': 'params_json', 'handler': 'handler_json', 'semantic': 'semantic_json'},
         'handler_kind': 'action',
     },
     'functions': {
         'table': 'function_defs',
         'cols': ['label', 'description', 'needs_rdkit'],
-        'json_cols': {'params': 'params_json', 'handler': 'handler_json'},
+        'json_cols': {'params': 'params_json', 'handler': 'handler_json', 'semantic': 'semantic_json'},
         'handler_kind': 'function',
     },
 }
@@ -102,10 +102,14 @@ def validate_handler(handler, kind, errs):
             errs.append('builtin handler 的 name 必须是已注册执行体：%s' % '/'.join(sorted(registry)))
     elif htype == 'sql':
         _check_sql(handler.get('template'), errs)
+        if kind=='function' and (not handler.get('template','').lstrip().upper().startswith('SELECT') or handler.get('post')):
+            errs.append('Function 只允许只读 SELECT')
         for i, sub in enumerate(handler.get('post') or []):
             _check_sql(sub.get('sql'), errs, 'post[%d].sql' % i)
     elif htype == 'http':
         _check_http_url(handler.get('url'), errs)
+        if kind=='function' and handler.get('method','GET').upper() not in ('GET','HEAD'):
+            errs.append('Function 只允许 GET/HEAD')
 
 
 def _row_out(row, cfg):
@@ -150,11 +154,31 @@ _BUILTIN_SETS = {
 
 
 def is_builtin(resource, pid):
-    return pid in _BUILTIN_SETS[resource]()
+    from backend.ontology.semantic_defs import OBJECTS, LINKS, WORKSPACE_ACTIONS, WORKSPACE_FUNCTIONS
+    extra={'object-types':set(OBJECTS),'link-types':set(LINKS),
+           'action-types':{x['id'] for x in WORKSPACE_ACTIONS},'functions':{x['id'] for x in WORKSPACE_FUNCTIONS}}
+    return pid in (_BUILTIN_SETS[resource]() | extra[resource])
 
 
 def validate_body(resource, body, errs, is_create, conn=None):
     cfg = _TABLES[resource]
+    if 'semantic' in body:
+        from jsonschema import Draft202012Validator
+        meta=body['semantic']
+        if not isinstance(meta,dict): errs.append('semantic 必须是对象')
+        else:
+            allowed={'label','definition','aliases','boundary','examples','counterexamples','input_schema','output_schema',
+                     'error_schema','effect','version','preconditions','when_to_use','result_mapping'}
+            if set(meta)-allowed: errs.append('不支持的语义字段：'+','.join(sorted(set(meta)-allowed)))
+            if 'aliases' in meta and (not isinstance(meta['aliases'],list) or not all(isinstance(x,str) for x in meta['aliases'])):
+                errs.append('aliases 必须是字符串数组')
+            if 'preconditions' in meta and not isinstance(meta['preconditions'],list): errs.append('preconditions 必须是数组')
+            if 'effect' in meta and meta['effect'] != ('write' if resource=='action-types' else 'read'):
+                errs.append('effect 必须与定义类别一致（Action=write，Function=read）')
+            for key in ['input_schema','output_schema','error_schema']:
+                if key in meta:
+                    try: Draft202012Validator.check_schema(meta[key])
+                    except Exception as exc: errs.append('无效 '+key+': '+str(exc)[:160])
     if is_create:
         e = validate_id((body.get('id') or '').strip())
         if e:
@@ -164,6 +188,16 @@ def validate_body(resource, body, errs, is_create, conn=None):
     # Task 9 校验加强
     if resource == 'object-types' and 'props' in body:
         _validate_props(body.get('props'), errs)
+    if conn is not None and resource=='object-types' and body.get('parent_id'):
+        parent=body['parent_id']; seen={body.get('id')}
+        while parent:
+            if parent in seen:
+                errs.append('对象类型继承不能成环'); break
+            seen.add(parent)
+            row=conn.execute('SELECT parent_id FROM object_type_defs WHERE id=?',(parent,)).fetchone()
+            if not row:
+                errs.append('parent_id 必须引用已有对象类型'); break
+            parent=row['parent_id']
     if conn is not None and resource == 'link-types':
         ids = _existing_object_ids(conn) | {'molecule'}
         for f in ('from_type', 'to_type'):

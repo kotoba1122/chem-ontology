@@ -38,6 +38,7 @@ from backend.core.db import get_db, init_project_db  # noqa: F401  get_db 供旧
 VUE_DIST = os.path.join(BASE_DIR, 'backend', 'static_vue')
 
 app = Flask(__name__, static_folder=None)
+app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
 try:  # Flask >= 2.3 中文不被转义
     app.json.ensure_ascii = False
 except Exception:
@@ -171,9 +172,11 @@ import backend.routes.catalysts  # noqa: E402,F401  催化剂专区聚合接口
 import backend.routes.projects  # noqa: E402,F401  多项目管理路由
 import backend.routes.tasks  # noqa: E402,F401  轻量任务状态查询
 import backend.routes.chemicals  # noqa: E402,F401  化学实体统一搜索/别名管理
+import backend.routes.research_workspace  # noqa: E402,F401
+import backend.routes.mcp_adapter  # noqa: E402,F401
 
 # ============================================================
 if __name__ == '__main__':
     init_db()  # 幂等：补齐缺失表与内置属性字典
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    port = int(os.environ.get('PORT', 5001))
+    app.run(host=os.environ.get('HOST','127.0.0.1'), port=port, debug=False)

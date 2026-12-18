@@ -49,6 +49,7 @@ def llm_chat():
                           purpose='chat', project_id=g.project_id)
     except Exception as e:
         return llm_fail(e)
+    result.pop('_provider_reasoning',None)
     return ok(result)
 
 

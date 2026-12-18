@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/private/var/folders/ss/h2nrr7754jsbt3qjbyzyccjr0000gn/T/chem-ontology-review-ke1donn_/seed.py", line 211, in <module>
+    main()
+  File "/private/var/folders/ss/h2nrr7754jsbt3qjbyzyccjr0000gn/T/chem-ontology-review-ke1donn_/seed.py", line 174, in main
+    P._attach_tag(conn, mid, t)
+    ^^^^^^^^^^^^^
+AttributeError: module 'app' has no attribute '_attach_tag'

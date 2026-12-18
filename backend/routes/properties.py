@@ -39,6 +39,12 @@ def create_property(mid):
         return fail('分子不存在', 404)
     ts = now_str()
     warnings = ONT.validate_value(body.get('data_type') or 'text', body.get('prop_value'))
+    from backend.domain.semantic import validate_property
+    try:
+        validate_property(conn,key,body.get('data_type') or 'text',body.get('prop_value'),body.get('unit') or '')
+    except ValueError as exc:
+        conn.close()
+        return fail(str(exc),422)
     cur = conn.execute(
         'INSERT INTO properties(molecule_id,prop_key,prop_value,group_name,data_type,unit,source,remark,sort_order,created_at,updated_at)'
         ' VALUES(?,?,?,?,?,?,?,?,?,?,?)',
@@ -72,9 +78,16 @@ def bulk_create_properties(mid):
             k, v = line.strip(), ''
         if not k:
             continue
+        definition=conn.execute('SELECT data_type FROM property_defs WHERE prop_key=?',(k,)).fetchone()
+        dt=body.get('data_type') or (definition['data_type'] if definition else 'text')
+        from backend.domain.semantic import validate_property
+        try: validate_property(conn,k,dt,v)
+        except ValueError as exc:
+            conn.rollback(); conn.close()
+            return fail(str(exc),422)
         conn.execute(
             'INSERT INTO properties(molecule_id,prop_key,prop_value,group_name,data_type,created_at,updated_at)'
-            ' VALUES(?,?,?,?,?,?,?)', (mid, k, v, group, body.get('data_type') or 'text', ts, ts))
+            ' VALUES(?,?,?,?,?,?,?)', (mid, k, v, group, dt, ts, ts))
         n += 1
     conn.commit()
     log_activity(conn, 'create', 'property', mid, '批量写入 %d 条属性' % n)
@@ -98,6 +111,13 @@ def update_property(pid):
             args.append(body[f])
     warnings = []
     if sets:
+        from backend.domain.semantic import validate_property
+        try:
+            validate_property(conn,body.get('prop_key',row['prop_key']),body.get('data_type',row['data_type']),
+                              body.get('prop_value',row['prop_value']),body.get('unit',row['unit']) or '')
+        except ValueError as exc:
+            conn.close()
+            return fail(str(exc),422)
         archive_property(conn, row, 'update')  # 旧值留档，可回溯
         if 'prop_value' in body:
             dt = body.get('data_type', row['data_type'])

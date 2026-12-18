@@ -26,6 +26,8 @@ FUNCTION_HANDLERS = {
     'compute-descriptors': ONT.compute_descriptors,
     'depict': ONT.depict_svg,
 }
+from backend.domain.reaction_workspace import search_cases, compare_cases
+FUNCTION_HANDLERS.update({'search-reaction-cases':search_cases,'compare-reaction-cases':lambda conn,p: compare_cases(conn,p['case_ids'],p.get('query')),'search-evidence':lambda conn,p: __import__('backend.domain.documents',fromlist=['search_evidence']).search_evidence(conn,p)})
 
 
 # ============================================================
@@ -68,21 +70,32 @@ def run_function_core(fid, body, conn):
     funcs = {f['id']: f for f in ONT.load_ontology(conn)['functions']}
     if fid not in funcs:
         raise ActionError('未知函数：%s' % fid, 404)
-    smiles = (body.get('smiles') or '').strip()
-    if fid == 'validate-smiles':
-        if not smiles:
-            raise ActionError('缺少参数 smiles')
-        return ONT.validate_smiles(smiles)
-    if fid == 'compute-descriptors':
-        if not smiles:
-            raise ActionError('缺少参数 smiles')
-        return ONT.compute_descriptors(smiles)
-    if fid == 'depict':
-        svg = ONT.depict_svg(smiles) if smiles else None
-        if not svg:
-            raise ActionError('无法生成结构图（SMILES 非法或 RDKit 未安装）', 422)
-        return {'svg': svg}
-    raise ActionError('函数 %s 没有可用的 builtin 执行体' % fid, 501)
+    from backend.ontology.contracts import input_schema
+    from backend.domain.semantic import check
+    spec=funcs[fid]
+    check(input_schema(spec),body)
+    handler=spec.get('handler') or {'type':'builtin','name':fid}
+    name=handler.get('name',fid)
+    if handler['type']=='builtin':
+        if name in ('validate-smiles','compute-descriptors'):
+            result=FUNCTION_HANDLERS[name](body['smiles'])
+        elif name=='depict':
+            svg=ONT.depict_svg(body.get('smiles',''))
+            if not svg: raise ActionError('无法生成结构图',422)
+            result={'svg':svg}
+        elif name in FUNCTION_HANDLERS: result=FUNCTION_HANDLERS[name](conn,body)
+        else: raise ActionError('函数没有可用执行体',501)
+    elif handler['type']=='http':
+        if handler.get('method','GET').upper() not in ('GET','HEAD'): raise ValueError('Function 仅允许只读 HTTP 方法')
+        from backend.agent.declarative_handlers import execute_http_handler
+        result=execute_http_handler({**handler,'method':handler.get('method','GET')},body)
+    elif handler['type']=='sql':
+        if not handler.get('template','').lstrip().upper().startswith('SELECT') or handler.get('post'):
+            raise ValueError('Function 仅允许单条只读 SELECT')
+        result={'items':[dict(r) for r in conn.execute(handler['template'],[body.get(p) for p in handler.get('params',[])])]}
+    else: raise ValueError('未知 Function handler')
+    check(spec.get('output_schema',{'type':'object'}),result)
+    return result
 
 
 @app.post('/api/functions/<fid>')
@@ -92,6 +105,8 @@ def run_function(fid):
         return ok(run_function_core(fid, request.json or {}, conn))
     except ActionError as e:
         return fail(str(e), e.code)
+    except ValueError as e:
+        return fail(str(e),422)
     finally:
         conn.close()
 
@@ -120,12 +135,18 @@ def execute_action(aid):
         return ok(result, action=aid)
     except ActionError as e:
         conn.rollback()
+        from backend.domain.semantic import record_failure
+        record_failure(conn,aid,request.json or {},e)
         return fail(str(e), e.code)
     except ValueError as e:
         conn.rollback()
+        from backend.domain.semantic import record_failure
+        record_failure(conn,aid,request.json or {},e)
         return fail(str(e), 422)
     except Exception as e:
         conn.rollback()
+        from backend.domain.semantic import record_failure
+        record_failure(conn,aid,request.json or {},e)
         return fail('动作执行失败：%s' % e, 500)
     finally:
         conn.close()

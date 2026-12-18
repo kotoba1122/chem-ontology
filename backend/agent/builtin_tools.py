@@ -102,7 +102,7 @@ def _exec_get_molecule_detail(args, conn):
         'SELECT t.name FROM molecule_tags mt JOIN tags t ON t.id=mt.tag_id'
         ' WHERE mt.molecule_id=?', (mid,))]
     mol['properties'] = [dict(p) for p in conn.execute(
-        'SELECT prop_key, prop_value, unit, group_name FROM properties'
+        'SELECT id, prop_key, prop_value, unit, group_name, source, data_type, updated_at FROM properties'
         ' WHERE molecule_id=? ORDER BY group_name, sort_order, id', (mid,))]
     try:
         mol['reaction_count'] = conn.execute(

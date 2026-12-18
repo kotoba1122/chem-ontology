@@ -7,6 +7,8 @@ const http = axios.create({ baseURL: '/', timeout: 60000 })
 http.interceptors.request.use((config) => {
   const pid = localStorage.getItem('current_project') || 'default'
   config.headers['X-Project-Id'] = pid
+  const token=sessionStorage.getItem('chem_token')
+  if(token) config.headers['X-API-Token']=token
   return config
 })
 

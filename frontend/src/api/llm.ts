@@ -16,9 +16,10 @@ export function agentStream(
   const pid = localStorage.getItem('current_project') || 'default'
   return fetch('/api/llm/agent/stream', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Project-Id': pid },
+    headers: { 'Content-Type': 'application/json', 'X-Project-Id': pid, ...(sessionStorage.getItem('chem_token')?{'X-API-Token':sessionStorage.getItem('chem_token')!}:{}) },
     body: JSON.stringify(data),
   }).then(async (resp) => {
+    if(!resp.ok) throw new Error((await resp.json()).error || '模型请求失败')
     const reader = resp.body!.getReader()
     const decoder = new TextDecoder()
     let buf = ''

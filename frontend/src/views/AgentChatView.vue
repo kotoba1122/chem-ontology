@@ -1,7 +1,7 @@
 <template>
   <div class="chat-page">
     <a-alert v-if="configured === false" type="warning" show-icon style="margin-bottom: 12px"
-             message="未配置 DASHSCOPE_API_KEY，请在 .env 中填入后重启后端" />
+             message="未配置模型服务，请在 .env 中配置 LLM_API_KEY 或 DEEPSEEK_API_KEY 并重启后端" />
 
     <div class="messages" ref="msgBox">
       <div v-for="(m, i) in messages" :key="i" :class="['msg', m.role]">
@@ -20,7 +20,7 @@
     </div>
 
     <div class="input-bar">
-      <a-textarea v-model:value="input" :rows="2" placeholder="例如：把分子 #1 算一下描述符"
+      <a-textarea v-model:value="input" :rows="2" placeholder="例如：查找 C–N 偶联案例并比较条件，请说明证据与限制"
                   @keydown.enter.exact.prevent="send" />
       <a-button type="primary" :loading="running" :disabled="!input.trim()" @click="send">发送</a-button>
     </div>

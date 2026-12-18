@@ -208,6 +208,7 @@ def delete_molecule(mid):
         conn.close()
         return fail('分子不存在', 404)
     conn.execute('DELETE FROM molecules WHERE id=?', (mid,))
+    conn.execute("DELETE FROM links WHERE (from_kind='molecule' AND from_id=?) OR (to_kind='molecule' AND to_id=?)", (mid, mid))
     # 清理无引用的标签
     conn.execute('DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM molecule_tags)')
     conn.commit()

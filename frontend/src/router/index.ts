@@ -9,7 +9,8 @@ const router = createRouter({
       path: '/p/:projectId',
       component: () => import('@/views/DashboardLayout.vue'),
       children: [
-        { path: '', redirect: (to) => `/p/${to.params.projectId}/molecules` },
+        { path: '', redirect: (to) => `/p/${to.params.projectId}/research` },
+        { path: 'research', name: 'research', component: () => import('@/views/ResearchWorkspaceView.vue') },
         { path: 'molecules', name: 'molecules', component: () => import('@/views/MoleculesView.vue') },
         { path: 'molecules/:id', name: 'molecule-detail', component: () => import('@/views/MoleculeDetailView.vue') },
         { path: 'reactions', name: 'reactions', component: () => import('@/views/ReactionsView.vue') },

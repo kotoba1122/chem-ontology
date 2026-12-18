@@ -12,7 +12,7 @@ import json
 
 from flask import g, request, Response
 
-from app import app, ok, rows_to_list, now_str, log_activity, next_code
+from app import app, ok, fail, rows_to_list, now_str, log_activity, next_code
 from backend.core.db import get_db
 from backend.routes.molecules import _attach_tag
 
@@ -33,18 +33,22 @@ def export_all():
         m['experiments'] = rows_to_list(conn.execute(
             'SELECT * FROM experiments WHERE molecule_id=?', (m['id'],)))
     relations = rows_to_list(conn.execute(
-        'SELECT * FROM relations' + (' WHERE from_id=? OR to_id=?' if export_id else ''),
+        "SELECT id,from_id,to_id,link_type_id AS rel_type,remark,created_at FROM links WHERE from_kind='molecule' AND to_kind='molecule'" + (' AND (from_id=? OR to_id=?)' if export_id else ''),
         (export_id, export_id) if export_id else ()))
     defs = rows_to_list(conn.execute('SELECT * FROM property_defs'))
+    from backend.domain.snapshots import export_snapshot
+    tables=export_snapshot(conn) if not export_id else None
     conn.close()
     payload = {
         'format': 'chem-ontology',
-        'version': 1,
+        'version': 2,
         'exported_at': now_str(),
         'molecules': mols,
         'relations': relations,
         'property_defs': defs,
     }
+    if tables is not None:
+        payload.update(snapshot_format='chem-ontology-3',tables=tables)
     resp = Response(json.dumps(payload, ensure_ascii=False, indent=2), mimetype='application/json')
     resp.headers['Content-Disposition'] = 'attachment; filename=chem_ontology_export.json'
     return resp
@@ -57,6 +61,11 @@ def import_all():
     mode = body.get('mode', 'merge')
     mols = body.get('molecules') or []
     conn = get_db(g.project_id)
+    if body.get('snapshot_format')=='chem-ontology-3':
+        from backend.domain.snapshots import restore_snapshot
+        try: return ok(restore_snapshot(conn,body.get('tables') or {}))
+        except ValueError as exc: return fail(str(exc),422)
+        finally: conn.close()
     ts = now_str()
     created = updated = 0
     for m in mols:

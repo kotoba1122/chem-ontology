@@ -1,0 +1,167 @@
+{
+  "unknown_relation": [
+    200,
+    {
+      "data": {
+        "id": 1
+      },
+      "ok": true
+    }
+  ],
+  "stored_unknown_relation": [
+    {
+      "id": 1,
+      "from_id": 1,
+      "to_id": 2,
+      "link_type_id": "related",
+      "props_json": "{}",
+      "remark": "",
+      "from_kind": "molecule",
+      "to_kind": "molecule",
+      "created_at": "2026-10-22 13:28:23",
+      "updated_at": "2026-10-22 13:28:23"
+    }
+  ],
+  "export_relations": [],
+  "export_keys": [
+    "format",
+    "version",
+    "exported_at",
+    "molecules",
+    "relations",
+    "property_defs"
+  ],
+  "custom_function_create": [
+    200,
+    {
+      "data": {
+        "id": "probe-validation"
+      },
+      "ok": true
+    }
+  ],
+  "custom_function_execute": [
+    501,
+    {
+      "error": "函数 probe-validation 没有可用的 builtin 执行体",
+      "ok": false
+    }
+  ],
+  "direct_property": [
+    200,
+    {
+      "data": {
+        "id": 1
+      },
+      "ok": true,
+      "warnings": [
+        "值「abc」不是合法数字（类型 number）"
+      ]
+    }
+  ],
+  "action_property": [
+    422,
+    {
+      "error": "属性值校验失败：值「abc」不是合法数字（类型 number）",
+      "ok": false
+    }
+  ],
+  "descriptor_mount": [
+    200,
+    {
+      "action": "compute-and-mount-descriptors",
+      "data": {
+        "molecule_id": 1,
+        "mounted": [
+          "分子式",
+          "精确分子量",
+          "LogP",
+          "TPSA",
+          "氢键给体数",
+          "氢键受体数",
+          "可旋转键数"
+        ]
+      },
+      "ok": true
+    }
+  ],
+  "formula_type": [
+    {
+      "prop_key": "分子式",
+      "prop_value": "C2H6O",
+      "data_type": "number"
+    }
+  ],
+  "empty_reaction": {
+    "molecules_new": 0,
+    "molecules_reused": 0,
+    "reactions_new": 1,
+    "reactions_dup": 0,
+    "templates_new": 0,
+    "templates_reused": 0,
+    "sources_new": 0,
+    "sources_reused": 0,
+    "links_new": 0,
+    "errors": []
+  },
+  "empty_reaction_row": [
+    {
+      "id": 1,
+      "reaction_hash": "d41d8cd98f00b204e9800998ecf8427e",
+      "original_rxn": ""
+    }
+  ],
+  "role_examples": {
+    "[Na+].[Cl-]": "reagent",
+    "[Zn]": "catalyst",
+    "[Pd]": "catalyst",
+    "CC(C)=O": "reagent"
+  },
+  "split_salt": [
+    "[Na+]",
+    "[Cl-]"
+  ],
+  "dangling_links_after_delete": [
+    {
+      "id": 1,
+      "from_id": 1,
+      "to_id": 2,
+      "link_type_id": "related",
+      "props_json": "{}",
+      "remark": "",
+      "from_kind": "molecule",
+      "to_kind": "molecule",
+      "created_at": "2026-10-22 13:28:23",
+      "updated_at": "2026-10-22 13:28:23"
+    }
+  ],
+  "csv_profile": {
+    "rows": 12937,
+    "columns": [
+      "level_0",
+      "index",
+      "original_rxn",
+      "fragments",
+      "source",
+      "year",
+      "mapped_rxn",
+      "confidence",
+      "canonical_rxn_with_fragment_info",
+      "canonical_rxn",
+      "ID",
+      "reaction_hash",
+      "reactants",
+      "products",
+      "retro_template",
+      "template_hash",
+      "selectivity",
+      "outcomes",
+      "reagents",
+      "labels",
+      "Yield"
+    ],
+    "missing_yield": 0,
+    "missing_source": 0,
+    "missing_ID": 0
+  }
+}

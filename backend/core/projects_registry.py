@@ -39,7 +39,7 @@ def load_projects():
     if not os.path.exists(PROJECTS_JSON):
         return {DEFAULT_PROJECT_ID: {
             'name': '默认项目',
-            'db': 'data/proj_default.db',
+            'db': os.path.join(DATA_DIR, 'proj_default.db'),
             'template': 'chem-basic',
             'created_at': None,
         }}
@@ -69,7 +69,7 @@ def register_project(project_id, name, template=None):
         raise ValueError('项目 id 已存在：%s' % project_id)
     info = {
         'name': name or project_id,
-        'db': 'data/proj_%s.db' % project_id,
+        'db': os.path.join(DATA_DIR, 'proj_%s.db' % project_id),
         'template': template or 'chem-basic',
         'created_at': _now(),
     }
@@ -109,14 +109,16 @@ def clone_project(src_id, dst_id, with_data=False):
         raise ValueError('项目 id 已存在：%s' % dst_id)
     info = {
         'name': (src.get('name') or src_id) + ' (副本)',
-        'db': 'data/proj_%s.db' % dst_id,
+        'db': os.path.join(DATA_DIR, 'proj_%s.db' % dst_id),
         'template': src.get('template'),
         'created_at': _now(),
     }
     dst_path = db_abspath(info)
     if with_data and os.path.exists(db_abspath(src)):
         # 整库复制，再补齐可能缺失的表
-        shutil.copyfile(db_abspath(src), dst_path)
+        import sqlite3
+        with sqlite3.connect(db_abspath(src)) as source, sqlite3.connect(dst_path) as target:
+            source.backup(target)
         init_project_db(dst_id, db_info=info)
     else:
         init_project_db(dst_id, template=src.get('template'), db_info=info)

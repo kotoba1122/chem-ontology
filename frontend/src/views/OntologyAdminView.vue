@@ -103,6 +103,9 @@
       </template>
 
       <a-form-item label="说明"><a-textarea v-model:value="form.description" :rows="2" /></a-form-item>
+      <a-form-item label="语义契约（定义、别名、边界、输入/输出 Schema、前置条件、结果映射）">
+        <a-textarea v-model:value="semanticText" :rows="10" placeholder='{"definition":"是什么，边界是什么","aliases":[],"output_schema":{"type":"object"}}' />
+      </a-form-item>
     </a-form>
     <template #footer>
       <a-space>
@@ -135,6 +138,8 @@ const sqlParams = ref('')
 const httpUrl = ref('')
 const httpBody = ref('{}')
 const previewJson = ref('')
+const semanticText=ref('{}')
+const editingBuiltin=ref(false)
 
 const resources = [
   { key: 'object-types', label: '对象类型' },
@@ -157,10 +162,12 @@ async function fetchAll() {
 }
 
 function openEdit(record?: any) {
+  editingBuiltin.value=!!record?.is_builtin
   editingId.value = record?.id || ''
   previewJson.value = ''
   Object.keys(form).forEach((k) => delete form[k])
   if (record) {
+    semanticText.value=JSON.stringify(record.semantic||{},null,2)
     Object.assign(form, record)
     propsText.value = JSON.stringify(record.props || [], null, 2)
     paramsText.value = JSON.stringify(record.params || [], null, 2)
@@ -171,6 +178,7 @@ function openEdit(record?: any) {
     httpUrl.value = record.handler?.url || ''
     httpBody.value = JSON.stringify(record.handler?.body || {}, null, 2)
   } else {
+    semanticText.value='{}'
     handlerType.value = 'builtin'
     propsText.value = '[]'
     paramsText.value = '[]'
@@ -196,6 +204,7 @@ function buildHandler() {
 async function save() {
   let payload: any = { ...form }
   try {
+    payload.semantic=JSON.parse(semanticText.value||'{}')
     if (tab.value === 'object-types') payload.props = JSON.parse(propsText.value || '[]')
     if (tab.value === 'action-types' || tab.value === 'functions') {
       payload.params = JSON.parse(paramsText.value || '[]')
@@ -204,6 +213,9 @@ async function save() {
   } catch {
     message.error('JSON 格式错误，请检查 props/params')
     return
+  }
+  if (editingId.value && editingBuiltin.value) {
+    payload={label:payload.label,description:payload.description,semantic:payload.semantic}
   }
   saving.value = true
   try {

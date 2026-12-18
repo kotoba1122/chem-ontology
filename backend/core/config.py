@@ -15,7 +15,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 # 加载 .env（不存在时静默跳过，不影响运行）
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-DATA_DIR = os.path.join(BASE_DIR, 'data')
+DATA_DIR = os.environ.get('CHEM_DATA_DIR') or os.path.join(BASE_DIR, 'data')
 TEMPLATES_DIR = os.path.join(DATA_DIR, 'templates')
 TRASH_DIR = os.path.join(DATA_DIR, '.trash')
 

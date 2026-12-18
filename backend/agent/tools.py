@@ -27,7 +27,7 @@ from backend.routes.legacy_ontology import (
 )
 
 # 危险动作白名单：归档/删除语义的动作需要二次确认
-DANGEROUS_ACTIONS = {'archive-molecule'}
+DANGEROUS_ACTIONS = {'archive-molecule', 'review-semantic-object'}
 
 # confirm_token 签名密钥：优先用 CHEM_TOKEN，其次固定开发默认值
 _SECRET = (os.environ.get('CHEM_TOKEN') or 'chem-ontology-agent-confirm').encode('utf-8')
@@ -72,11 +72,7 @@ def build_tools_schema(conn):
                 'name': item['id'],
                 'description': '%s | %s' % (item.get('label') or item['id'],
                                             item.get('description') or ''),
-                'parameters': {
-                    'type': 'object',
-                    'properties': {p['name']: _param_schema(p) for p in params},
-                    'required': [p['name'] for p in params if p.get('required')],
-                },
+                'parameters': __import__('backend.ontology.contracts', fromlist=['input_schema']).input_schema(item),
             },
         })
     tools.extend(BUILTIN_TOOLS)

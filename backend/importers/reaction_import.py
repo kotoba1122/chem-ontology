@@ -55,12 +55,24 @@ def commit_reaction_rows(conn, rows, rdkit_mode='auto', batch_size=1000, dry_run
 
     for i, row in enumerate(rows):
         row_no = row.get('_row_no', i + 2)
+        # Per-row savepoint plus cache restoration: a failed row must not leak IDs
+        # or counters into later rows and the enclosing batch commit.
+        snapshot = ({k: v for k, v in stats.items() if k != 'errors'},
+                    dict(mol_cache), dict(tpl_cache), dict(src_cache), dict(rxn_cache),
+                    {k: dict(v) for k, v in mol_index.items()})
+        if not conn.in_transaction:
+            conn.execute('BEGIN')
+        released = False
+        conn.execute('SAVEPOINT import_row')
         try:
+            if not row.get('reactants') or not row.get('products'):
+                raise ValueError('反应物和生成物不能为空')
             rxn_hash = (row.get('reaction_hash') or '').strip()
             if not rxn_hash:
-                rxn_hash = md5_text(row.get('canonical_rxn') or row.get('original_rxn') or '')
-                if not rxn_hash:
+                raw_rxn = row.get('canonical_rxn') or row.get('original_rxn')
+                if not raw_rxn:
                     raise ValueError('reaction_hash / canonical_rxn / original_rxn 均为空')
+                rxn_hash = md5_text(raw_rxn)
 
             if rxn_hash in rxn_cache:
                 rxn_id = rxn_cache[rxn_hash]
@@ -104,6 +116,7 @@ def commit_reaction_rows(conn, rows, rdkit_mode='auto', batch_size=1000, dry_run
                 for field in ('reactants', 'products', 'reagents'):
                     for smi in split_smiles_field(row.get(field)):
                         peek_molecule(conn, smi, mol_cache, stats, rdkit_mode, mol_index)
+                conn.execute('RELEASE import_row')
                 continue
 
             if tpl_id:
@@ -130,11 +143,19 @@ def commit_reaction_rows(conn, rows, rdkit_mode='auto', batch_size=1000, dry_run
                 mid = get_or_create_molecule(conn, smi, cat, ts, mol_cache, stats, rdkit_mode, mol_index)
                 link(conn, rxn_id, mid, lt, 'reaction', 'molecule', ts, stats)
 
+            conn.execute('RELEASE import_row')
+            released = True
             if not dry_run and batch_size and (i + 1) % batch_size == 0:
                 conn.commit()
                 if progress_cb:
                     progress_cb(i + 1, len(rows))
         except Exception as e:
+            if released:
+                raise
+            conn.execute('ROLLBACK TO import_row')
+            conn.execute('RELEASE import_row')
+            counters, mol_cache, tpl_cache, src_cache, rxn_cache, mol_index = snapshot
+            stats.update(counters)
             stats['errors'].append({'row': row_no, 'reason': str(e)})
 
     if dry_run:

@@ -1,0 +1,41 @@
+{
+  "retrieved_at_utc": "2026-10-22T05:42:16.527699+00:00",
+  "repository": "open-reaction-database/ord-data",
+  "revision": "46980f8cb68aa43ed9707edec319d4eac5a2bfed",
+  "license": "CC-BY-SA-4.0",
+  "selection": "four smallest complete parquet datasets with file size 30 KB to 1.5 MB; pilot, not representative of ORD",
+  "files": [
+    {
+      "path": "ord_dataset-d319c2a22ecf4ce59db1a18ae71d529c.parquet",
+      "source_path": "data/d3/ord_dataset-d319c2a22ecf4ce59db1a18ae71d529c.parquet",
+      "url": "https://huggingface.co/datasets/open-reaction-database/ord-data/resolve/46980f8cb68aa43ed9707edec319d4eac5a2bfed/data/d3/ord_dataset-d319c2a22ecf4ce59db1a18ae71d529c.parquet",
+      "bytes": 30188,
+      "sha256": "d8f8b29f790e168b7f44dcbdd2ca88829bdaea6be54a31369fd964cf9c01da82",
+      "upstream_lfs_oid": "d8f8b29f790e168b7f44dcbdd2ca88829bdaea6be54a31369fd964cf9c01da82"
+    },
+    {
+      "path": "ord_dataset-cbcc4048add7468e850b6ec42549c70d.parquet",
+      "source_path": "data/cb/ord_dataset-cbcc4048add7468e850b6ec42549c70d.parquet",
+      "url": "https://huggingface.co/datasets/open-reaction-database/ord-data/resolve/46980f8cb68aa43ed9707edec319d4eac5a2bfed/data/cb/ord_dataset-cbcc4048add7468e850b6ec42549c70d.parquet",
+      "bytes": 30311,
+      "sha256": "fd62fb8331a5d2d68337882bd711d04f085b6beec7ef1283945f7f72a8cefb81",
+      "upstream_lfs_oid": "fd62fb8331a5d2d68337882bd711d04f085b6beec7ef1283945f7f72a8cefb81"
+    },
+    {
+      "path": "ord_dataset-eeba974d3c284aed86d1c1d442260a1e.parquet",
+      "source_path": "data/ee/ord_dataset-eeba974d3c284aed86d1c1d442260a1e.parquet",
+      "url": "https://huggingface.co/datasets/open-reaction-database/ord-data/resolve/46980f8cb68aa43ed9707edec319d4eac5a2bfed/data/ee/ord_dataset-eeba974d3c284aed86d1c1d442260a1e.parquet",
+      "bytes": 36161,
+      "sha256": "dbf6dae9521463c542fa8abccd2a078742c8052c0af11db842d200d94403fac6",
+      "upstream_lfs_oid": "dbf6dae9521463c542fa8abccd2a078742c8052c0af11db842d200d94403fac6"
+    },
+    {
+      "path": "ord_dataset-feaf1b793c6d408aaec1cac7cc3ceadc.parquet",
+      "source_path": "data/fe/ord_dataset-feaf1b793c6d408aaec1cac7cc3ceadc.parquet",
+      "url": "https://huggingface.co/datasets/open-reaction-database/ord-data/resolve/46980f8cb68aa43ed9707edec319d4eac5a2bfed/data/fe/ord_dataset-feaf1b793c6d408aaec1cac7cc3ceadc.parquet",
+      "bytes": 37643,
+      "sha256": "ebefbe9aba687f182d4f068e94be0f7fd71d1189bdb2eff2aca6fedf4d522bf3",
+      "upstream_lfs_oid": "ebefbe9aba687f182d4f068e94be0f7fd71d1189bdb2eff2aca6fedf4d522bf3"
+    }
+  ]
+}

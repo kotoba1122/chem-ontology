@@ -40,6 +40,7 @@ def load_ontology(conn):
             'parent': r['parent_id'], 'table': r['table_name'],
             'props': _loads(r['props_json'], []),
             'description': r['description'] or '',
+            **{k:v for k,v in _loads(r.get('semantic_json'), {}).items() if k!='label'},
         } for r in rows]
     else:
         object_types = DEFAULT_OBJECT_TYPES
@@ -51,6 +52,7 @@ def load_ontology(conn):
             'id': r['id'], 'label': r['label'], 'from': r['from_type'], 'to': r['to_type'],
             'props': _loads(r['props_json'], []),
             'description': r['description'] or '',
+            **{k:v for k,v in _loads(r.get('semantic_json'), {}).items() if k!='label'},
         } for r in rows]
     else:
         link_types = DEFAULT_LINK_TYPES
@@ -63,6 +65,7 @@ def load_ontology(conn):
             'description': r['description'] or '',
             'params': _loads(r['params_json'], []),
             'handler': _loads(r['handler_json'], {'type': 'builtin', 'name': r['id']}),
+            **{k:v for k,v in _loads(r.get('semantic_json'), {}).items() if k!='label'},
         } for r in rows]
     else:
         action_types = DEFAULT_ACTION_TYPES
@@ -75,6 +78,7 @@ def load_ontology(conn):
             'params': _loads(r['params_json'], []),
             'handler': _loads(r['handler_json'], {'type': 'builtin', 'name': r['id']}),
             'needs_rdkit': bool(r['needs_rdkit']),
+            **{k:v for k,v in _loads(r.get('semantic_json'), {}).items() if k!='label'},
         } for r in rows]
     else:
         functions = DEFAULT_FUNCTIONS
@@ -91,10 +95,13 @@ def build_descriptor(conn):
     """组装机器可读的本体描述（供前端「本体 Schema」与外部 agent 发现）。"""
     onto = load_ontology(conn)
     prop_defs = [dict(r) for r in conn.execute(
-        'SELECT prop_key, group_name, data_type, unit, built_in FROM property_defs ORDER BY group_name, prop_key')]
+        'SELECT prop_key, group_name, data_type, unit, built_in, semantic_json FROM property_defs ORDER BY group_name, prop_key')]
+    for prop in prop_defs: prop.update(_loads(prop.pop('semantic_json'),{}))
+    from backend.ontology.semantic_defs import descriptors
     return {
         'name': 'chem-ontology',
-        'version': 2,
+        'version': 3,
+        **descriptors(),
         'rdkit': HAVE_RDKIT,
         'object_types': onto['object_types'],
         'interfaces': [{'id': 'typed-property', 'label': '强类型属性',

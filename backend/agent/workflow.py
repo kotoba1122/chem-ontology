@@ -24,6 +24,9 @@ SYSTEM_PROMPT = """你是化学本体平台的智能助手。你可以调用工�
 - 一次最多调用 8 个工具
 - 每次调用后观察结果，再决定下一步
 - 中文回答
+- 反应条件任务优先调用 search-reaction-cases 和 compare-reaction-cases，只有用户要求保存时才调用 save-comparison。
+- AREA 不是收率；AMBIENT 不能补成 25°C；结构相似度不是反应成功概率。
+- 比较结论须带证据引用和不可比原因；未经用户真实审核，不得代签语义审核。
 """
 
 
@@ -102,6 +105,8 @@ def run_agent_events(user_message, project_id, max_steps=8, model=None, confirm=
                         'function': {'name': tc['name'], 'arguments': json.dumps(tc['args'], ensure_ascii=False)},
                     } for tc in resp['tool_calls']],
                 })
+                if resp.get('_provider_reasoning'):
+                    messages[-1]['reasoning_content']=resp['_provider_reasoning']
                 for tc in resp['tool_calls']:
                     result = execute_tool(tc['name'], tc['args'], conn)
                     _write_run(conn, run_id, step_idx, tc['name'], tc['args'], result)

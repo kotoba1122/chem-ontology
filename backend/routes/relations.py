@@ -20,40 +20,24 @@ def create_relation():
     body = request.json or {}
     a, b = body.get('from_id'), body.get('to_id')
     rt = (body.get('rel_type') or body.get('link_type_id') or '相关').strip()
-    if not a or not b or a == b:
+    if not a or not b:
         return fail('需要两个不同的分子')
-    link_type_id = rt if rt in ID_TO_REL_TYPE else REL_TYPE_TO_ID.get(rt, 'related')
+    link_type_id = REL_TYPE_TO_ID.get(rt, rt)
     props = body.get('props')
     props_json = json.dumps(props, ensure_ascii=False) if isinstance(props, dict) else '{}'
     ts = now_str()
     conn = get_db(g.project_id)
     try:
-        # 基本校验：两端分子必须存在
-        cnt = conn.execute('SELECT COUNT(*) c FROM molecules WHERE id IN (?,?)', (a, b)).fetchone()['c']
-        if cnt < 2:
-            return fail('关联失败：分子不存在（from_id=%s, to_id=%s）' % (a, b), 400)
-        # 链接类型必须已在元模型中定义（meta 表存在时）
-        try:
-            lt = conn.execute('SELECT 1 FROM link_type_defs WHERE id=?', (link_type_id,)).fetchone()
-            if not lt:
-                return fail('链接类型未定义：%s' % link_type_id, 400)
-        except sqlite3.OperationalError:
-            pass  # meta 表未建时不做类型校验
-        # 重复链接不报错但也不制造重复数据（唯一索引兜底，这里给出明确提示）
-        dup = conn.execute(
-            "SELECT id FROM links WHERE from_id=? AND to_id=? AND link_type_id=?"
-            " AND from_kind='molecule' AND to_kind='molecule'", (a, b, link_type_id)).fetchone()
-        if dup:
-            return ok({'id': dup['id'], 'duplicated': True})
-        cur = conn.execute(
-            'INSERT OR IGNORE INTO links(from_id,to_id,link_type_id,props_json,remark,created_at,updated_at)'
-            ' VALUES(?,?,?,?,?,?,?)',
-            (a, b, link_type_id, props_json, body.get('remark') or '', ts, ts))
+        from backend.domain.semantic import create_link
+        rid=create_link(conn,body.get('from_kind','molecule'),a,body.get('to_kind','molecule'),b,
+                        link_type_id,props=props,remark=body.get('remark') or '')
         conn.commit()
-        rid = cur.lastrowid
+        return ok({'id':rid})
+    except ValueError as exc:
+        conn.rollback()
+        return fail(str(exc),400 if '不存在' in str(exc) else 422)
     finally:
         conn.close()
-    return ok({'id': rid})
 
 
 @app.delete('/api/relations/<int:rid>')

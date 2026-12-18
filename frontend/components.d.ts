@@ -64,6 +64,7 @@ declare module 'vue' {
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     ATree: typeof import('ant-design-vue/es')['Tree']
     ATypographyTitle: typeof import('ant-design-vue/es')['TypographyTitle']
+    AUpload: typeof import('ant-design-vue/es')['Upload']
     AUploadDragger: typeof import('ant-design-vue/es')['UploadDragger']
     ChemFormula: typeof import('./src/components/ChemFormula.vue')['default']
     ExperimentEditor: typeof import('./src/components/ExperimentEditor.vue')['default']

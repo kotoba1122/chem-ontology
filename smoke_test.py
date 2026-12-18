@@ -120,7 +120,7 @@ chk('health', code == 200 and d['data']['status'] == 'up')
 code, d = get('/api/ontology')
 onto = d['data']
 # 方案 B 后对象类型为 7（molecule/property/experiment/tag + reaction/template/source）
-chk('ontology', code == 200 and len(onto['object_types']) == 7 and len(onto['action_types']) >= 6,
+chk('ontology', code == 200 and {'molecule','reaction','reaction_case','comparison','evidence'} <= {o['id'] for o in onto['object_types']} and onto['version'] >= 3 and len(onto['action_types']) >= 6,
     'objects=%d actions=%d rdkit=%s' % (len(onto['object_types']), len(onto['action_types']), onto['rdkit']))
 code, d = get('/api/actions')
 chk('actions-list', code == 200 and any(a['id'] == 'mount-property' for a in d['data']))
@@ -194,8 +194,8 @@ chk('activity', code == 200 and len(d['data']) > 0)
 
 print('\n== 多项目隔离 ==')
 import os as _os
-from backend.core.config import BASE_DIR as _BASE
-_t1_db = _os.path.join(_BASE, 'data', 'proj_smoke_t1.db')
+from backend.core.config import BASE_DIR as _BASE, DATA_DIR as _DATA
+_t1_db = _os.path.join(_DATA, 'proj_smoke_t1.db')
 # 1. 新建项目
 r = c.post('/api/projects', json={'id': 'smoke_t1', 'name': '冒烟测试项目'})
 chk('project-create', body(r)['ok'] and _os.path.exists(_t1_db), body(r).get('data'))
@@ -211,7 +211,7 @@ chk('project-isolation', bool(_t1_mid) and _in_t1 and not _in_default,
     't1_mid=%s in_t1=%s in_default=%s' % (_t1_mid, _in_t1, _in_default))
 # 3. 删除项目：库文件移入回收站
 r = c.delete('/api/projects/smoke_t1')
-_trash = _os.path.join(_BASE, 'data', '.trash')
+_trash = _os.path.join(_DATA, '.trash')
 _moved = (not _os.path.exists(_t1_db)) and _os.path.isdir(_trash) and \
          any(f.startswith('smoke_t1_') for f in _os.listdir(_trash))
 chk('project-delete', body(r)['ok'] and _moved, 'db_exists=%s' % _os.path.exists(_t1_db))
@@ -680,3 +680,4 @@ _conn.commit()
 _conn.close()
 
 print('\n' + ('ALL PASSED' if not failures else 'FAILED: ' + ', '.join(failures)))
+raise SystemExit(1 if failures else 0)

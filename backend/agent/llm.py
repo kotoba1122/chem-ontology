@@ -24,11 +24,13 @@ class LLMNotConfigured(Exception):
 def get_config():
     """当前 LLM 配置（不暴露 key 本体）。"""
     return {
-        'api_key': os.environ.get('DASHSCOPE_API_KEY', ''),
-        'base_url': os.environ.get('LLM_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1'),
-        'model': os.environ.get('LLM_MODEL', 'qwen-plus'),
+        'api_key': os.environ.get('LLM_API_KEY') or os.environ.get('DEEPSEEK_API_KEY') or os.environ.get('DASHSCOPE_API_KEY', ''),
+        'base_url': os.environ.get('LLM_BASE_URL', 'https://api.deepseek.com' if os.environ.get('DEEPSEEK_API_KEY') else 'https://dashscope.aliyuncs.com/compatible-mode/v1'),
+        'model': os.environ.get('LLM_MODEL', 'deepseek-flash' if os.environ.get('DEEPSEEK_API_KEY') else 'qwen-plus'),
         'timeout': float(os.environ.get('LLM_TIMEOUT', '60')),
         'max_tokens': int(os.environ.get('LLM_MAX_TOKENS', '2048')),
+        'thinking': os.environ.get('LLM_THINKING','enabled'),
+        'reasoning_effort': os.environ.get('LLM_REASONING_EFFORT','high'),
     }
 
 
@@ -39,7 +41,7 @@ def is_configured():
 
 def get_client():
     if not is_configured():
-        raise LLMNotConfigured('请在 .env 配置 DASHSCOPE_API_KEY')
+        raise LLMNotConfigured('请在 .env 配置 LLM_API_KEY 或 DEEPSEEK_API_KEY')
     from openai import OpenAI
     cfg = get_config()
     return OpenAI(base_url=cfg['base_url'], api_key=cfg['api_key'], timeout=cfg['timeout'])
@@ -67,6 +69,10 @@ def _now():
     import datetime
     return datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
+def _log_messages(messages):
+    # Provider continuation metadata is transient, not a user-visible audit field.
+    return json.dumps([{k:v for k,v in m.items() if k!='reasoning_content'} for m in messages],ensure_ascii=False)
+
 
 def chat(messages, tools=None, stream=False, purpose='chat', project_id=None, model=None):
     """
@@ -80,6 +86,8 @@ def chat(messages, tools=None, stream=False, purpose='chat', project_id=None, mo
               'max_tokens': cfg['max_tokens']}
     if tools:
         kwargs['tools'] = tools
+    if 'api.deepseek.com' in cfg['base_url']:
+        kwargs.update(reasoning_effort=cfg['reasoning_effort'],extra_body={'thinking':{'type':cfg['thinking']}})
     t0 = time.time()
     resp = client.chat.completions.create(**kwargs)
     latency_ms = int((time.time() - t0) * 1000)
@@ -94,7 +102,7 @@ def chat(messages, tools=None, stream=False, purpose='chat', project_id=None, mo
     }
     _write_log(project_id, {
         'ts': _now(), 'model': resp.model, 'purpose': purpose,
-        'messages_json': json.dumps(messages, ensure_ascii=False),
+        'messages_json': _log_messages(messages),
         'response_json': json.dumps({'content': msg.content or ''}, ensure_ascii=False),
         'tool_calls_json': json.dumps(tool_calls, ensure_ascii=False),
         'prompt_tokens': usage['prompt_tokens'],
@@ -102,7 +110,8 @@ def chat(messages, tools=None, stream=False, purpose='chat', project_id=None, mo
         'latency_ms': latency_ms,
     })
     return {'content': msg.content or '', 'tool_calls': tool_calls,
-            'model': resp.model, 'usage': usage, 'latency_ms': latency_ms}
+            'model': resp.model, 'usage': usage, 'latency_ms': latency_ms,
+            '_provider_reasoning':getattr(msg,'reasoning_content',None)}
 
 
 def chat_stream(messages, purpose='chat', project_id=None, model=None):
@@ -110,10 +119,13 @@ def chat_stream(messages, purpose='chat', project_id=None, model=None):
     client = get_client()
     cfg = get_config()
     t0 = time.time()
+    extra={}
+    if 'api.deepseek.com' in cfg['base_url']:
+        extra={'reasoning_effort':cfg['reasoning_effort'],'extra_body':{'thinking':{'type':cfg['thinking']}}}
     stream = client.chat.completions.create(
         model=model or cfg['model'], messages=messages,
         max_tokens=cfg['max_tokens'], stream=True,
-        stream_options={'include_usage': True})
+        stream_options={'include_usage': True},**extra)
     collected = []
     usage = {}
     for chunk in stream:
@@ -129,7 +141,7 @@ def chat_stream(messages, purpose='chat', project_id=None, model=None):
             }
     _write_log(project_id, {
         'ts': _now(), 'model': model or cfg['model'], 'purpose': purpose,
-        'messages_json': json.dumps(messages, ensure_ascii=False),
+        'messages_json': _log_messages(messages),
         'response_json': json.dumps({'content': ''.join(collected)}, ensure_ascii=False),
         'tool_calls_json': '[]',
         'prompt_tokens': usage.get('prompt_tokens'),

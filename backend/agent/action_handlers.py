@@ -7,6 +7,8 @@
                         handler 三类：builtin（Python 函数）/ sql / http（声明式，见 declarative_handlers.py）
     ActionError         带 HTTP 状态码的执行错误
 """
+
+# 该文件主要操作老核心表
 import ontology as ONT
 from app import now_str, next_code, log_activity, archive_property
 from backend.core.db import REL_TYPE_TO_ID
@@ -37,7 +39,8 @@ def _act_create_molecule(conn, p):
         d = ONT.compute_descriptors(smiles)
         if d.get('ok'):
             auto['formula'] = d['descriptors']['分子式']
-            auto['mol_weight'] = d['descriptors']['精确分子量']
+            from backend.domain.chemcalc import calc_mol_weight
+            auto['mol_weight'] = calc_mol_weight(smiles)
     ts = now_str()
     cur = conn.execute(
         'INSERT INTO molecules(code,name,iupac_name,formula,smiles,inchi,cas,mol_weight,'
@@ -62,6 +65,8 @@ def _act_archive_molecule(conn, p):
 
 
 def _act_mount_property(conn, p):
+    from backend.domain.semantic import validate_property
+    validate_property(conn,p['prop_key'],p.get('data_type') or 'text',p.get('prop_value'),p.get('unit') or '')
     errs = ONT.validate_value(p.get('data_type') or 'text', p.get('prop_value'))
     if errs:
         raise ValueError('属性值校验失败：' + '；'.join(errs))
@@ -80,6 +85,8 @@ def _act_mount_property(conn, p):
 
 def _act_update_property(conn, p):
     row = conn.execute('SELECT * FROM properties WHERE id=?', (p['property_id'],)).fetchone()
+    from backend.domain.semantic import validate_property
+    validate_property(conn,row['prop_key'],row['data_type'],p['prop_value'],row['unit'] or '')
     errs = ONT.validate_value(row['data_type'] or 'text', p['prop_value'])
     if errs:
         raise ValueError('属性值校验失败：' + '；'.join(errs))
@@ -116,13 +123,12 @@ def _act_link_molecules(conn, p):
     # 新写入只走 links 表，rel_type 中文别名映射为 link_type_id
     link_type_id = REL_TYPE_TO_ID.get(p['rel_type'], p['rel_type'])
     ts = now_str()
-    cur = conn.execute(
-        'INSERT OR IGNORE INTO links(from_id,to_id,link_type_id,props_json,remark,created_at,updated_at)'
-        ' VALUES(?,?,?,?,?,?,?)',
-        (p['from_id'], p['to_id'], link_type_id, '{}', p.get('remark') or '', ts, ts))
-    log_activity(conn, 'action', 'relation', cur.lastrowid,
+    from backend.domain.semantic import create_link
+    rid = create_link(conn, 'molecule', p['from_id'], 'molecule', p['to_id'],
+                      link_type_id, remark=p.get('remark') or '')
+    log_activity(conn, 'action', 'relation', rid,
                  '动作[link-molecules] #%d -[%s]-> #%d' % (p['from_id'], p['rel_type'], p['to_id']))
-    return {'relation_id': cur.lastrowid}
+    return {'relation_id': rid}
 
 
 def _act_compute_and_mount(conn, p):
@@ -141,13 +147,13 @@ def _act_compute_and_mount(conn, p):
             (p['molecule_id'], k)).fetchone()
         if old:
             archive_property(conn, old, 'update')
-            conn.execute('UPDATE properties SET prop_value=?, source=?, updated_at=? WHERE id=?',
-                         (str(v), 'RDKit计算', ts, old['id']))
+            conn.execute('UPDATE properties SET prop_value=?, source=?, data_type=?, updated_at=? WHERE id=?',
+                         (str(v), 'RDKit计算', 'text' if k == '分子式' else 'number', ts, old['id']))
         else:
             conn.execute(
                 "INSERT INTO properties(molecule_id,prop_key,prop_value,group_name,data_type,source,created_at,updated_at)"
                 ' VALUES(?,?,?,?,?,?,?,?)',
-                (p['molecule_id'], k, str(v), '计算描述符', 'number', 'RDKit计算', ts, ts))
+                (p['molecule_id'], k, str(v), '计算描述符', 'text' if k == '分子式' else 'number', 'RDKit计算', ts, ts))
         mounted.append(k)
     conn.execute('UPDATE molecules SET updated_at=? WHERE id=?', (ts, p['molecule_id']))
     log_activity(conn, 'action', 'molecule', p['molecule_id'],
@@ -164,9 +170,11 @@ ACTION_HANDLERS = {
     'link-molecules': _act_link_molecules,
     'compute-and-mount-descriptors': _act_compute_and_mount,
 }
+from backend.domain.reaction_workspace import save_comparison, review_object
+ACTION_HANDLERS.update({'save-comparison':save_comparison,'review-semantic-object':review_object})
 
 
-def run_action_core(aid, body, conn):
+def _execute_action(aid, body, conn):
     """
     动作执行核心（路由与工具流共用）：声明式参数校验 → 对象存在性校验 → handler 分发。
     成功返回 result dict；失败抛 ActionError / ValueError，由调用方决定 commit/rollback。
@@ -207,3 +215,26 @@ def run_action_core(aid, body, conn):
     if htype == 'http':
         return execute_http_handler(handler, body)
     raise ActionError('暂不支持的 handler 类型：%s' % htype, 501)
+
+
+def run_action_core(aid,body,conn):
+    from backend.ontology.contracts import input_schema
+    from backend.domain.semantic import check,record_run,preconditions,map_result,create_link
+    spec=_load_actions(conn).get(aid)
+    if not spec: raise ActionError('未知动作类型：'+aid,404)
+    check(input_schema(spec),body)
+    if not conn.in_transaction: conn.execute('BEGIN')
+    conn.execute('SAVEPOINT action_execution')
+    try:
+        preconditions(conn,spec.get('preconditions'),body)
+        result=_execute_action(aid,body,conn)
+        check(spec.get('output_schema',{'type':'object'}),result)
+        mapped=map_result(conn,spec['result_mapping'],body,result) if spec.get('result_mapping') else None
+        if aid!='save-comparison':
+            run_id=record_run(conn,aid,body,result)
+            if mapped: create_link(conn,spec['result_mapping']['type_id'],mapped,'action_run',run_id,'generated_by')
+        conn.execute('RELEASE action_execution')
+        return result
+    except Exception:
+        conn.execute('ROLLBACK TO action_execution'); conn.execute('RELEASE action_execution')
+        raise

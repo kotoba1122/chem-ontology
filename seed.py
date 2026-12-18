@@ -171,7 +171,8 @@ def main():
         mid = cur.lastrowid
         ids[name] = mid
         for t in m.get('tags', []):
-            P._attach_tag(conn, mid, t)
+            from backend.routes.molecules import _attach_tag
+            _attach_tag(conn, mid, t)
         for key, val, grp, dt, unit in m.get('props', []):
             conn.execute(
                 'INSERT INTO properties(molecule_id,prop_key,prop_value,group_name,data_type,unit,source,remark,sort_order,created_at,updated_at)'

@@ -33,7 +33,8 @@ def calc_mol_weight(smiles):
     m = ONT.Chem.MolFromSmiles(str(smiles).strip())
     if not m:
         return None
-    return round(ONT.Descriptors.MolWt(m), 2)
+    from rdkit.Chem import Descriptors
+    return round(Descriptors.MolWt(m), 2)
 
 
 def looks_like_smiles(s):

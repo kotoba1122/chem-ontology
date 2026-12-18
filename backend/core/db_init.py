@@ -70,7 +70,7 @@ def init_project_db(project_id, template=None, db_info=None):
     validate_id(project_id)
     projects = load_projects()
     info = db_info or projects.get(project_id) or {
-        'db': 'data/proj_%s.db' % project_id,
+        'db': os.path.join(DATA_DIR, 'proj_%s.db' % project_id),
         'template': template or 'chem-basic',
     }
     path = db_abspath(info)

@@ -30,6 +30,7 @@ def _list_view(resource):
     cfg = _TABLES[resource]
     conn = get_db(g.project_id)
     rows = [_row_out(r, cfg) for r in conn.execute('SELECT * FROM %s ORDER BY created_at, id' % cfg['table'])]
+    for row in rows: row['is_builtin']=is_builtin(resource,row['id'])
     conn.close()
     return ok(rows)
 
@@ -37,6 +38,7 @@ def _list_view(resource):
 def _create_view(resource):
     cfg = _TABLES[resource]
     body = request.json or {}
+    if resource=='object-types': body.setdefault('table_name','semantic_objects')
     errs = []
     conn = get_db(g.project_id)
     try:
@@ -74,12 +76,12 @@ def _update_view(resource, pid):
             return fail('定义不存在：%s' % pid, 404)
         # 内置元模型保护：只允许改 label / description
         if is_builtin(resource, pid):
-            extra = set(body.keys()) - {'label', 'description'}
+            extra = set(body.keys()) - {'label', 'description', 'semantic'}
             if extra:
                 return fail('内置元模型 %s 只允许修改 label/description（被拒字段：%s）'
                             % (pid, '/'.join(sorted(extra))), 403)
         errs = []
-        validate_body(resource, body, errs, is_create=False, conn=conn)
+        validate_body(resource, dict(body,id=pid), errs, is_create=False, conn=conn)
         if errs:
             return fail('；'.join(errs), 422)
         sets, vals = [], []
@@ -89,6 +91,9 @@ def _update_view(resource, pid):
                 vals.append(body[c])
         for api_field, col in cfg['json_cols'].items():
             if api_field in body:
+                if api_field=='semantic':
+                    old=conn.execute('SELECT semantic_json FROM %s WHERE id=?' % cfg['table'],(pid,)).fetchone()
+                    body[api_field]={**json.loads(old['semantic_json'] or '{}'),**body[api_field]}
                 sets.append('%s=?' % col)
                 vals.append(json.dumps(body[api_field], ensure_ascii=False))
         if sets:
@@ -108,6 +113,12 @@ def _delete_view(resource, pid):
         return fail('内置元模型 %s 禁止删除' % pid, 403)
     conn = get_db(g.project_id)
     try:
+        if resource=='object-types':
+            used=conn.execute('SELECT 1 FROM semantic_objects WHERE type_id=? LIMIT 1',(pid,)).fetchone()
+            referenced=conn.execute('SELECT 1 FROM link_type_defs WHERE from_type=? OR to_type=? LIMIT 1',(pid,pid)).fetchone()
+            if used or referenced: return fail('对象类型已被实例或关系定义引用，不能删除',409)
+        if resource=='link-types' and conn.execute('SELECT 1 FROM links WHERE link_type_id=? LIMIT 1',(pid,)).fetchone():
+            return fail('关系类型已被实例引用，不能删除',409)
         cur = conn.execute('DELETE FROM %s WHERE id=?' % cfg['table'], (pid,))
         if cur.rowcount == 0:
             return fail('定义不存在：%s' % pid, 404)

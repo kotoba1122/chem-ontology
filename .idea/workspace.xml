@@ -4,12 +4,77 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5fe50184-4060-4abf-9214-f58a436338cf" name="更改" comment="" />
+    <list default="true" id="5fe50184-4060-4abf-9214-f58a436338cf" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/chem-ontology.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/chem-ontology.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/agent/action_handlers.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/action_handlers.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/agent/builtin_tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/builtin_tools.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/agent/llm.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/llm.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/agent/tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/tools.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/agent/workflow.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/agent/workflow.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/core/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/core/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/core/db_init.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/core/db_init.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/core/migrate_kb.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/core/migrate_kb.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/core/projects_registry.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/core/projects_registry.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/domain/chemcalc.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/domain/chemcalc.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/importers/reaction_import.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/importers/reaction_import.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ontology/loader.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/ontology/loader.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ontology/validate.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/ontology/validate.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/admin_validation.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/admin_validation.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/legacy_ontology.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/legacy_ontology.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/llm_routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/llm_routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/molecules.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/molecules.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/ontology_admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/ontology_admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/properties.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/properties.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/relations.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/relations.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/routes/transfer.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/routes/transfer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/http.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/http.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/llm.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/llm.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/ActionRunner.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/ActionRunner.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/router/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/router/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/AgentChatView.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/AgentChatView.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/DashboardLayout.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/DashboardLayout.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/OntologyAdminView.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/OntologyAdminView.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/seed.py" beforeDir="false" afterPath="$PROJECT_DIR$/seed.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smoke_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/smoke_test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/wsgi.py" beforeDir="false" afterPath="$PROJECT_DIR$/wsgi.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
+    <envs>
+      <env key="FLASK_APP" value="app" />
+    </envs>
+    <option name="myCustomStartScript" value="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass" />
+    <option name="myEnvs">
+      <map>
+        <entry key="FLASK_APP" value="app" />
+      </map>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;yanye2233-flask&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/kotoba1122/chem-ontology.git&quot;,
+    &quot;accountId&quot;: &quot;1b04dfc5-9c32-4463-8281-eebdf762cdb3&quot;
+  }
+}</component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6,
   &quot;fromUser&quot;: false
@@ -19,22 +84,25 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "javascript.preferred.runtime.type.id": "node",
-    "last_opened_file_path": "C:/Users/kotoba/Downloads/chem-ontology",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "nodejs_interpreter_path": "C:/Users/kotoba/AppData/Roaming/JetBrains/PyCharm2026.2/node/versions/24.21.0/node",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "settings.javascript.runtime",
-    "ts.external.directory.path": "C:\\Users\\kotoba\\Downloads\\chem-ontology\\frontend\\node_modules\\typescript\\lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/kotoba/Downloads/chem-ontology&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_interpreter_path&quot;: &quot;node&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.javascript.runtime&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\kotoba\\Downloads\\chem-ontology\\frontend\\node_modules\\typescript\\lib&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\kotoba\Downloads\chem-ontology" />
@@ -43,7 +111,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-821f704e66d9-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.9437.214" />
+        <option value="bundled-python-sdk-73a66231627c-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.10968.92" />
       </set>
     </attachedChunks>
   </component>
@@ -55,6 +123,8 @@
       <option name="presentableId" value="Default" />
       <updated>1789969883448</updated>
       <workItem from="1789969885963" duration="10000" />
+      <workItem from="1792646318999" duration="6083000" />
+      <workItem from="1792656626101" duration="2159000" />
     </task>
     <servers />
   </component>

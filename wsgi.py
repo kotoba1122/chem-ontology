@@ -19,7 +19,7 @@ if __name__ == '__main__':
         from waitress import serve
     except ImportError:
         raise SystemExit('未安装 waitress：pip install waitress（或改用 python app.py 开发模式）')
-    host = os.environ.get('HOST', '0.0.0.0')
+    host = os.environ.get('HOST', '127.0.0.1')
     port = int(os.environ.get('PORT', 5000))
     threads = int(os.environ.get('THREADS', 8))
     print('化学本体平台 · 生产模式  http://%s:%d  (threads=%d)' % (host, port, threads))

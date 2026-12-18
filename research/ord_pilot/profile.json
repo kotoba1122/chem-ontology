@@ -1,0 +1,179 @@
+{
+  "revision": "46980f8cb68aa43ed9707edec319d4eac5a2bfed",
+  "license": "CC-BY-SA-4.0",
+  "schema_parser": "ord-schema 0.9.6; protobuf decoding and pilot projection only, not expert or full ORD semantic validation",
+  "datasets": [
+    {
+      "file": "ord_dataset-d319c2a22ecf4ce59db1a18ae71d529c.parquet",
+      "name": "Pd_CN_Coupling_Informer_Library",
+      "description": "Ref: Chem. Sci., 2016, 7, 2604. doi: 10.1039/c5sc04751j This palladium catalyzed C-N cross coupling dataset is the first 8 rows of Figure 4D",
+      "coverage_counts": {
+        "records": 264,
+        "temperature_setpoint": 264,
+        "solvent_role": 264,
+        "catalyst_role": 264,
+        "reactant_role": 264,
+        "reactant_smiles": 264,
+        "reaction_time": 264,
+        "yield_measurement": 264,
+        "product_smiles": 264,
+        "publication_reference": 264
+      },
+      "component_role_counts": {
+        "CATALYST": 264,
+        "SOLVENT": 648,
+        "REACTANT": 528,
+        "REAGENT": 264,
+        "INTERNAL_STANDARD": 120
+      },
+      "yield_analysis_types": {
+        "LC": 144,
+        "LCMS": 120
+      },
+      "measurement_type_counts": {
+        "YIELD": 264
+      },
+      "ambient_temperature_records": 0,
+      "distinct_temperature_setpoints": 5,
+      "distinct_reaction_times": 2,
+      "yield_measurements": 264,
+      "zero_yield_measurements": 87,
+      "explicit_desired_product_yield_measurements": 0,
+      "explicit_desired_product_zero_yield_measurements": 0,
+      "yield_range": [
+        0.0,
+        99.0
+      ]
+    },
+    {
+      "file": "ord_dataset-cbcc4048add7468e850b6ec42549c70d.parquet",
+      "name": "Pd-catalyzed Buchwald-Hartwig C-N cross-coupling",
+      "description": "A palladium-catalyzed Buchwald-Hartwig cross coupling reaction with different precatalysts with different ligands, and bases.",
+      "coverage_counts": {
+        "records": 288,
+        "solvent_role": 288,
+        "catalyst_role": 288,
+        "reactant_role": 288,
+        "reactant_smiles": 288,
+        "reaction_time": 288,
+        "product_smiles": 288,
+        "publication_reference": 288
+      },
+      "component_role_counts": {
+        "REACTANT": 576,
+        "SOLVENT": 1152,
+        "REAGENT": 288,
+        "CATALYST": 288
+      },
+      "yield_analysis_types": {},
+      "measurement_type_counts": {
+        "IDENTITY": 288,
+        "AREA": 288
+      },
+      "ambient_temperature_records": 288,
+      "distinct_temperature_setpoints": 0,
+      "distinct_reaction_times": 1,
+      "yield_measurements": 0,
+      "zero_yield_measurements": 0,
+      "explicit_desired_product_yield_measurements": 0,
+      "explicit_desired_product_zero_yield_measurements": 0,
+      "yield_range": null
+    },
+    {
+      "file": "ord_dataset-eeba974d3c284aed86d1c1d442260a1e.parquet",
+      "name": "HTE Suzuki coupling dataset",
+      "description": "Pd-catalyzed Suzuki coupling HTE dataset from Figure 2 of doi:10.1021/jacs.2c08592",
+      "coverage_counts": {
+        "records": 376,
+        "temperature_setpoint": 376,
+        "solvent_role": 376,
+        "catalyst_role": 376,
+        "reactant_role": 376,
+        "reactant_smiles": 376,
+        "reaction_time": 376,
+        "yield_measurement": 376,
+        "product_smiles": 376,
+        "publication_reference": 376
+      },
+      "component_role_counts": {
+        "REACTANT": 752,
+        "CATALYST": 696,
+        "REAGENT": 376,
+        "SOLVENT": 376
+      },
+      "yield_analysis_types": {
+        "LC": 2256
+      },
+      "measurement_type_counts": {
+        "YIELD": 2256
+      },
+      "ambient_temperature_records": 0,
+      "distinct_temperature_setpoints": 1,
+      "distinct_reaction_times": 1,
+      "yield_measurements": 2256,
+      "zero_yield_measurements": 402,
+      "explicit_desired_product_yield_measurements": 376,
+      "explicit_desired_product_zero_yield_measurements": 140,
+      "yield_range": [
+        0.0,
+        100.0
+      ]
+    },
+    {
+      "file": "ord_dataset-feaf1b793c6d408aaec1cac7cc3ceadc.parquet",
+      "name": "Minisci dataset from Roche",
+      "description": "Minisci reactions which were extracted from the literature by Roche scientists and published in the SURF format (ChemRxiv, 2024, DOI: 10.26434/chemrxiv-2023-nfq7h)",
+      "coverage_counts": {
+        "records": 130,
+        "temperature_setpoint": 130,
+        "solvent_role": 130,
+        "reactant_role": 130,
+        "reactant_smiles": 130,
+        "reaction_time": 130,
+        "yield_measurement": 128,
+        "product_smiles": 130,
+        "publication_reference": 130,
+        "catalyst_role": 24
+      },
+      "component_role_counts": {
+        "REAGENT": 186,
+        "REACTANT": 260,
+        "SOLVENT": 260,
+        "CATALYST": 24
+      },
+      "yield_analysis_types": {
+        "WEIGHT": 147
+      },
+      "measurement_type_counts": {
+        "IDENTITY": 48,
+        "YIELD": 147
+      },
+      "ambient_temperature_records": 0,
+      "distinct_temperature_setpoints": 4,
+      "distinct_reaction_times": 14,
+      "yield_measurements": 147,
+      "zero_yield_measurements": 0,
+      "explicit_desired_product_yield_measurements": 0,
+      "explicit_desired_product_zero_yield_measurements": 0,
+      "yield_range": [
+        4.0,
+        91.0
+      ]
+    }
+  ],
+  "total_coverage_counts": {
+    "records": 1058,
+    "temperature_setpoint": 770,
+    "solvent_role": 1058,
+    "catalyst_role": 952,
+    "reactant_role": 1058,
+    "reactant_smiles": 1058,
+    "reaction_time": 1058,
+    "yield_measurement": 768,
+    "product_smiles": 1058,
+    "publication_reference": 1058
+  },
+  "total_unique_reactions": 1058,
+  "selection_bias": "four smallest complete parquet datasets with file size 30 KB to 1.5 MB; pilot, not representative of ORD",
+  "application_database_modified": false
+}

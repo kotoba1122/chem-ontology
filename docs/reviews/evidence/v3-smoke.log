@@ -1,0 +1,157 @@
+
+== 元信息 ==
+  PASS  stats | {'experiments': 6, 'experiments_done': 5, 'links': 5, 'molecules': 6, 'properties': 44, 'reaction_links': 0, 'reactions': 0, 'relations': 5, 'sources': 0, 'tags': 7, 'templates': 0}
+  PASS  property-defs | 23
+
+== 分子列表 / 搜索 ==
+  PASS  list | 6
+  PASS  list-search
+
+== 分子 CRUD ==
+  PASS  create | 7
+  PASS  detail | ['溶剂', '芳香烃']
+  PASS  update
+  PASS  update-check
+  PASS  duplicate
+
+== 属性 CRUD ==
+  PASS  prop-create
+  PASS  prop-update
+  PASS  prop-bulk | {'inserted': 3}
+  PASS  prop-count | 4
+  PASS  prop-delete
+
+== 实验记录 CRUD ==
+  PASS  exp-create
+  PASS  exp-update
+  PASS  exp-check
+  PASS  exp-delete
+
+== 图谱 / 搜索 / 关系 ==
+  PASS  graph-scope | 5 nodes
+  PASS  graph-all | 61 nodes
+  PASS  search | [{'id': 15, 'mol_name': '阿司匹林', 'molecule_id': 1, 'prop_key': '靶点', 'prop_value': 'COX-1 / COX-2'}]
+  PASS  relation-create
+  PASS  relation-check
+
+== 导入 / 导出 ==
+  PASS  export-one
+  PASS  export-all
+  PASS  import-merge | {'created': 1, 'updated': 0}
+  PASS  import-update | {'created': 0, 'updated': 1}
+  PASS  import-csv | {'inserted': 1}
+
+== 本体层：Ontology / Actions / Functions ==
+  PASS  health
+  PASS  ontology | objects=16 actions=9 rdkit=True
+  PASS  actions-list
+  PASS  action-create-mol | {'auto_filled': {'formula': 'C6H6O', 'mol_weight': 94.11}, 'molecule_id': 11}
+  PASS  action-validate-required
+  PASS  action-validate-enum
+  PASS  action-mount-bad-value | 值「不是数字」不是合法数字（类型 number）
+  PASS  action-mount-property | 50
+  PASS  action-update-property
+  PASS  property-history | [{'change_type': 'update', 'data_type': 'number', 'group_name': '通用属性', 'id': 3, 'molecule_id': 11, 'prop_key': '熔点', 'prop_value': '42.5', 'property_id': 50, 'remark': None, 'source': '', 'superseded_at': '2026-10-22 14:54:06', 'unit': '°C'}]
+  PASS  action-log-exp | {'exp_code': 'EXP-0007', 'experiment_id': 9}
+  PASS  action-yield-range
+  PASS  action-link
+  PASS  action-archive
+  PASS  func-validate-smiles | {'available': True, 'canonical': 'c1ccccc1', 'valid': True}
+  PASS  func-descriptors | {'available': True, 'descriptors': {'LogP': 1.392, 'TPSA': 20.23, '分子式': 'C6H6O', '可旋转键数': 0, '氢键受体数': 1, '氢键给体数': 1, '精确分子量': 94.0419}, 'ok': True}
+  PASS  func-descriptors-content | 94.0419
+  PASS  depict-svg | 200
+
+== 级联删除 ==
+  PASS  delete-mol
+  PASS  delete-cascade
+  PASS  delete-dup
+  PASS  delete-action-mol
+  PASS  activity
+
+== 多项目隔离 ==
+  PASS  project-create | {'created_at': '2026-10-22 14:54:06', 'db': '/private/tmp/chem-v3-final-smoke/proj_smoke_t1.db', 'id': 'smoke_t1', 'name': '冒烟测试项目', 'template': 'chem-basic'}
+  PASS  project-isolation | t1_mid=1 in_t1=True in_default=False
+  PASS  project-delete | db_exists=False
+
+== Action Handler 三类（builtin/sql/http）==
+  PASS  admin-create-sql-action
+  PASS  exec-sql-handler | {'last_row_id': 0, 'rows_affected': 1}
+  PASS  admin-create-http-action
+  SKIP  exec-http-handler | 网络不可用：动作执行失败：HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /post (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [Errno 1] Operation not permitted")))
+  PASS  admin-reject-drop | template 只允许 INSERT/UPDATE/SELECT 开头
+  PASS  admin-reject-bad-builtin | builtin handler 的 name 必须是已注册执行体：archive-molecule/compute-and-mount-descriptors/create-molecule/link-molecules/log-experiment/mount-property/review-semantic-object/save-comparison/update-property
+
+== Link-as-Object（关系挂属性）==
+  PASS  link-create-props | {'id': 8}
+  PASS  link-read-props | [{'id': 8, 'link_type_id': 'precursor', 'other_code': 'MOL-0007', 'other_display': '__smoke_link_A', 'other_id': 12, 'other_name': '__smoke_link_A', 'props': {'转化率': '92'}, 'rel_type': '前体', 'remark': ''}]
+  PASS  graph-edge-props | [{'label': '前体', 'link_id': 1, 'link_type_id': 'precursor', 'props': {}, 'source': 'mol:2', 'target': 'mol:1'}]
+  PASS  links-migrated | links=6 relations=5
+
+== 多格式数据导入 ==
+  PASS  import-preview-xlsx | {'cas': 'cas', 'formula': 'formula', 'smiles': 'smiles', '名称': 'name', '熔点': 'prop:熔点'}
+  PASS  import-commit-xlsx | {'created': 3, 'errors': [], 'skipped': 0, 'updated': 0}
+  PASS  import-merge-cas | {'created': 0, 'errors': [], 'skipped': 0, 'updated': 3}
+  PASS  import-sdf | {'created': 1, 'errors': [], 'skipped': 0, 'updated': 0}
+  PASS  import-smiles-list | {'created': 2, 'errors': [], 'skipped': 0, 'updated': 0}
+
+== LLM 接入层 ==
+  PASS  llm-config | {'base_url_prefix': 'https://api.deepseek.com', 'configured': False, 'model': 'deepseek-flash'}
+  PASS  llm-chat-no-key | 503
+  SKIP  llm-chat-live | 未配置 DASHSCOPE_API_KEY
+  PASS  llm-logs
+
+== 工具流 Agent ==
+  PASS  tools-schema | 18
+  PASS  tools-execute | {'ok': True, 'data': {'property_id': 58}}
+  PASS  tools-danger-confirm | {'first': True, 'second': True}
+  PASS  agent-no-key | 503
+  SKIP  agent-live | 未配置 DASHSCOPE_API_KEY
+  PASS  agent-runs-api
+
+== 本体理解评判 ==
+  PASS  understand-empty
+  PASS  understand-no-key | 503
+  SKIP  understand-live | 未配置 DASHSCOPE_API_KEY
+
+== 本体管理 API（Task 9）==
+  PASS  admin-create-object
+  PASS  admin-bad-target-422 | target_type 必须引用已存在的 object_type.id：not-exist-type 不存在
+  PASS  admin-del-builtin-403 | 内置元模型 create-molecule 禁止删除
+  PASS  admin-handler-preview | {'function': {'description': '预览 | ', 'name': 'smoke-preview', 'parameters': {'properties': {'molecule_id': {'description': '分子对象 id 分子', 'type': 'integer'}}, 'required': ['molecule_id'], 'type': 'object'}}, 'type': 'function'}
+  PASS  admin-ontology-full
+  PASS  admin-ontology-validate | ['[link_types:smoke-bad-link] from_type 引用了不存在的 object_type：ghost']
+
+== 催化剂专区 ==
+  PASS  catalysts-list | {'found': True, 'total': 2}
+  PASS  catalyst-performance | {'links': 0, 'exps': 0}
+
+== 方案 B：反应级导入 ==
+  PASS  rxn-import-preview | {'errors': [], 'links_new': 0, 'molecules_new': 9, 'molecules_reused': 7, 'reactions_dup': 1, 'reactions_new': 2, 'sources_new': 1, 'sources_reused': 2, 'templates_new': 1, 'templates_reused': 2}
+  PASS  rxn-preview-dry-run
+  PASS  rxn-import-commit | {'errors': [], 'links_new': 14, 'molecules_new': 9, 'molecules_reused': 7, 'reactions_dup': 1, 'reactions_new': 2, 'sources_new': 1, 'sources_reused': 2, 'templates_new': 1, 'templates_reused': 2}
+  PASS  rxn-import-dedup | {'errors': [], 'links_new': 0, 'molecules_new': 0, 'molecules_reused': 16, 'reactions_dup': 3, 'reactions_new': 0, 'sources_new': 0, 'sources_reused': 3, 'templates_new': 0, 'templates_reused': 3}
+  PASS  rxn-db-check | {'rxn': 2, 'cat': 2, 'solv': 2, 'tpl': 1}
+  PASS  rxn-graph | {'types': ['molecule', 'reaction', 'source', 'template']}
+  PASS  rxn-graph-scope | 18
+  PASS  rxn-catalyst-agg | 1
+  PASS  rxn-catalyst-perf | {'rxns': 1}
+  PASS  rxn-no-kind-leak | 1
+
+== 知识库改造验收 ==
+  PASS  kb-migration | {'version': 3, 'wal': 'wal'}
+  PASS  kb-ethanol-create | {'display': '乙醇', 'aliases': ['酒精', '羟基乙烷']}
+  PASS  kb-ethanol-code-intact | MOL-0031
+  PASS  kb-search-all | {'乙醇': True, 'Ethanol': True, '酒精': True, 'C2H5OH': True, 'MOL-0031': True}
+  PASS  kb-legacy-search-zh
+  PASS  kb-display-priority
+  PASS  kb-alias-update | ['酒精', '无水乙醇']
+  PASS  kb-link-validate | 400
+  PASS  kb-link-display | 苯
+  PASS  kb-task-submit | 18878c927b5f
+  PASS  kb-task-lifecycle | {'status': 'success', 'progress': 100, 'stage': '完成'}
+  PASS  kb-task-list
+  PASS  kb-equation-struct | C2H6O + O2 → C2H4O + H2O
+  PASS  kb-cat-not-in-products
+  PASS  kb-rxn-mol-display | C2H6O
+
+ALL PASSED

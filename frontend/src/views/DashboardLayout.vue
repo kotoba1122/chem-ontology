@@ -5,6 +5,7 @@
       <a-input-search v-model:value="kw" placeholder="全局搜索：名称/编号/属性…" style="width: 320px"
                       @search="onSearch" />
       <a-menu v-model:selectedKeys="menuKey" mode="horizontal" theme="dark" class="menu">
+        <a-menu-item key="research" @click="go('research')">条件工作台</a-menu-item>
         <a-menu-item key="molecules" @click="go('molecules')">分子</a-menu-item>
         <a-menu-item key="reactions" @click="go('reactions')">反应</a-menu-item>
         <a-menu-item key="ontology" @click="go('ontology')">本体 Schema</a-menu-item>

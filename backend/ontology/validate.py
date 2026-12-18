@@ -8,6 +8,7 @@
 import datetime
 import json
 import re
+import math
 
 _RE_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _RE_URL = re.compile(r'^https?://', re.I)
@@ -16,12 +17,15 @@ _RE_URL = re.compile(r'^https?://', re.I)
 def validate_value(data_type, value):
     """按 data_type 校验属性值。返回错误列表，空列表 = 通过。"""
     errs = []
-    v = (value or '').strip()
+    v = '' if value is None else str(value).strip()
+    if data_type not in (None, 'text', 'number', 'range', 'bool', 'date', 'json', 'url'):
+        return ['未知数据类型：%s' % data_type]
     if not v or data_type in (None, 'text'):
         return errs
     if data_type == 'number':
         try:
-            float(v)
+            if not math.isfinite(float(v)):
+                raise ValueError()
         except ValueError:
             errs.append('值「%s」不是合法数字（类型 number）' % v)
     elif data_type == 'range':
@@ -78,6 +82,8 @@ def validate_params(spec, body):
         if t == 'number':
             try:
                 float(v)
+                if not math.isfinite(float(v)):
+                    raise ValueError()
             except (TypeError, ValueError):
                 errs.append('参数「%s」应为数字' % p['label'])
         elif t == 'enum':
